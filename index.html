@@ -817,9 +817,10 @@ function init(){if(window.__sec||typeof DATA==='undefined')return;var ds=documen
    if(sec==='moves'||sec==='social'||sec==='content'||sec==='films'){var all=p.parts.flatMap(function(x){return x.videos||[]}).filter(function(v){return v.wix});var cs=p.parts.find(function(x){return /קייס/.test(x.label||'')&&x.videos});var wl=(p.wall&&p.wall[0])||'';var pick=all.find(function(v){return wl.indexOf(v.wix)>=0})||(cs&&cs.videos.find(function(v){return v.wix}))||all[0];if(pick){t.dataset.pvw=pick.wix;var RRx={v:9/16,h:16/9,f:4/5,s:1};if(RRx[pick.r]){t.style.setProperty('--r',RRx[pick.r]);setTimeout(function(){dispatchEvent(new Event('resize'))},50);}return;}}
    if(sec==='moves'||sec==='prints'){var im=[];p.parts.forEach(function(x){(x.images||[]).forEach(function(f){if(im.indexOf(f)<0)im.push(f)})});if(im.length>1)t.__slides=im;}
   });});
- var io=new IntersectionObserver(function(es){es.forEach(function(e){var on=e.isIntersecting&&e.intersectionRatio>=0.15,d=e.target;if(on===!!d.__on)return;d.__on=on;
-   [].slice.call(d.querySelectorAll(':scope > .card.tile')).forEach(function(t){if(t.dataset.wix||t.dataset.pvw)prev(t,on);else if(t.__slides)slide(t,on);});});},{threshold:[0,0.15,0.4]});
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){var on=e.isIntersecting&&(e.intersectionRatio>=0.15||e.intersectionRect.height>=innerHeight*0.3),d=e.target;if(on===!!d.__on)return;d.__on=on;
+   [].slice.call(d.querySelectorAll(':scope > .card.tile')).forEach(function(t){if(t.dataset.wix||t.dataset.pvw)prev(t,on);else if(t.__slides)slide(t,on);});});},{threshold:[0,0.05,0.1,0.15,0.25,0.4]});
  ds.forEach(function(d){io.observe(d)});
+ var kick=function(){document.querySelectorAll('video.pv').forEach(function(v){if(v.paused){var r=v.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)v.play().catch(function(){})}})};['touchstart','touchend','click','scroll'].forEach(function(ev){document.addEventListener(ev,kick,{passive:true})});
  document.addEventListener('visibilitychange',function(){document.querySelectorAll('video.pv').forEach(function(v){if(document.hidden)v.pause();else v.play().catch(function(){})})});}
 setTimeout(init,400);addEventListener('load',init);
 })();
