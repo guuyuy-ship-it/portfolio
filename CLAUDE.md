@@ -8,6 +8,10 @@
 - **מדיה ישנה:** בספריית המדיה של אתר Wix (siteId 5a93f98f-6e60-4b39-aa87-63b8918345b4), ונטענת מ-static.wixstatic.com ומ-video.wixstatic.com. **אסור למחוק את אתר ה-Wix**, אחרת כל המדיה הזו נעלמת.
 - **מדיה חדשה:** נכנסת לתיקייה `media/` במאגר, אחרי דחיסה. קובץ אחד עד 25MB, המגבלה של Cloudflare.
 
+## איך מעדכנים
+- עורכים את הקבצים במאגר הזה ועושים push ל-main. **לא** עורכים את קבצי ה-headless ב-Wix: הם עותק ישן ש-Wix עדיין מגיש בכתובת הישנה, וה-canonical שם מצביע ל-guyalkabets.com.
+- הדומיין נקנה ב-Cloudflare Registrar ב-1.12.2026, עם חידוש אוטומטי. guyalkabets.com ו-www מחוברים ל-Worker בשם guyalkabets.
+
 ## דחיסת וידאו
 `ffmpeg -i in -vf scale=720:-2,fps=30 -c:v libx264 -preset veryfast -crf 30 -maxrate 1600k -bufsize 3200k -c:a aac -b:a 96k -movflags +faststart out.mp4`
 
