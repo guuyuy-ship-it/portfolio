@@ -753,7 +753,7 @@ el.addEventListener('click',function(e){var b=e.target.closest('[data-ck]');if(!
 (function(){
 function justify(d){const t=[...d.querySelectorAll(':scope > .card.tile')];if(!t.length)return;
  t.forEach(x=>{x.style.flex='';x.style.width=''});
- const W=d.clientWidth;if(!W)return;const cs=getComputedStyle(d);const gap=parseFloat(cs.columnGap)||5;const H=parseFloat(cs.getPropertyValue('--h'))||230;
+ const W=Math.floor(d.getBoundingClientRect().width*100)/100-1;if(W<=0)return;const cs=getComputedStyle(d);const gap=parseFloat(cs.columnGap)||5;const H=parseFloat(cs.getPropertyValue('--h'))||230;
  const r=t.map(x=>parseFloat(getComputedStyle(x).getPropertyValue('--r'))||1);
  const rows=[];let cur=[],sum=0;const PAT={films:[3,2,2]};const sec=(d.closest('section')||{}).id;const pt=PAT[sec];
  if(pt&&innerWidth>700&&pt.reduce((a,b)=>a+b,0)===t.length){let k=0;pt.forEach(c=>{rows.push(t.slice(k,k+c).map((_,j)=>k+j));k+=c});}else{
