@@ -4,7 +4,7 @@
 
 ## איך האתר בנוי
 - כל האתר הוא `index.html` אחד, ולצידו `sitemap.xml` ו-`robots.txt`.
-- **אחסון:** Cloudflare Workers (static assets), שמחובר למאגר הזה. כל push ל-`main` עולה לאוויר תוך כדקה.
+- **אחסון:** Cloudflare Workers (static assets) + worker/index.js שמוסיף תמיכת Range ל-/media/* (חובה לאייפון), מחובר למאגר. כל push ל-main עולה לאוויר תוך כדקה.
 - **מדיה ישנה:** בספריית המדיה של אתר Wix (siteId 5a93f98f-6e60-4b39-aa87-63b8918345b4), ונטענת מ-static.wixstatic.com ומ-video.wixstatic.com. **אסור למחוק את אתר ה-Wix**, אחרת כל המדיה הזו נעלמת.
 - **מדיה חדשה:** נכנסת לתיקייה `media/` במאגר, אחרי דחיסה. קובץ אחד עד 25MB, המגבלה של Cloudflare.
 
