@@ -2,7 +2,8 @@
 // Safari / iPhone can play the videos (it requires 206 partial responses).
 export default {
   async fetch(request, env) {
-    const res = await env.ASSETS.fetch(request);
+    const plain = new Request(request.url, { method: request.method, headers: { "Accept-Encoding": "identity" } });
+    const res = await env.ASSETS.fetch(plain);
     const range = request.headers.get("Range");
     if (!range || res.status !== 200 || !res.body) {
       if (res.status === 200) {
@@ -12,9 +13,24 @@ export default {
       }
       return res;
     }
-    const size = Number(res.headers.get("Content-Length"));
     const m = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
-    if (!m || !size) return res;
+    if (!m) return res;
+    let size = Number(res.headers.get("Content-Length"));
+    if (!size) {
+      // No length header (e.g. compressed/chunked): buffer once and slice.
+      const buf = await res.arrayBuffer();
+      size = buf.byteLength;
+      let s, e;
+      if (m[1] === "") { s = Math.max(0, size - Number(m[2])); e = size - 1; }
+      else { s = Number(m[1]); e = m[2] === "" ? size - 1 : Math.min(Number(m[2]), size - 1); }
+      if (s >= size || s > e) return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${size}` } });
+      const h0 = new Headers(res.headers);
+      h0.delete("Content-Encoding");
+      h0.set("Content-Range", `bytes ${s}-${e}/${size}`);
+      h0.set("Content-Length", String(e - s + 1));
+      h0.set("Accept-Ranges", "bytes");
+      return new Response(buf.slice(s, e + 1), { status: 206, headers: h0 });
+    }
     let start, end;
     if (m[1] === "") { start = Math.max(0, size - Number(m[2])); end = size - 1; }
     else { start = Number(m[1]); end = m[2] === "" ? size - 1 : Math.min(Number(m[2]), size - 1); }
