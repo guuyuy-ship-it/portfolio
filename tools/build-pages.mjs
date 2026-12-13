@@ -60,19 +60,22 @@ console.log('pages',pages.length,'media',pages.reduce((s,p)=>s+p.media.length,0)
 /* ---------- /about/ : full, crawlable profile page (for Google, Bing and AI assistants) ---------- */
 {
   const B=c=>/^[A-Za-z]/.test(c)?'ב-'+c:'ב'+c;
-  const CAREER=[['קריאייטיב','באומן (Baumann Ber Rivnay)'],['מנהל קריאייטיב','בלינק (Blink)'],['קופירייטר','בלאנקו (Blanco)'],['קופירייטר ואיש סושיאל','אדלר חומסקי (Adler Chomski)'],['קופירייטר','MY Social']];
+  const CAREER=[['קריאייטיב','באומן (Baumann Ber Rivnay)',''],['מנהל קריאייטיב','בלינק (Blink)',''],['קופירייטר בכיר','בלאנקו (Blanco)','מ-2023'],['קופירייטר ומנהל סושיאל','אדלר חומסקי (Adler Chomski)','2021–2023'],['קופירייטר','MY Social','2019–2020']];
+  const EXTRA_CLIENTS=['דיסקונט'];
   const PHOTO='https://static.wixstatic.com/media/ca34f4_14e695a41e9f4389ad621f7f07f4a968~mv2.jpg';
   const all=Object.entries(D).flatMap(([sec,l])=>l.map(p=>({...p,sec})));
   const nm=p=>(p.client&&p.title.indexOf(p.client)!==0)?`${p.client} – ${p.title}`:p.title;
-  const clients=[...new Set(all.map(p=>p.client||p.title).filter(Boolean))];
+  const clients=[...new Set([...all.map(p=>p.client||p.title).filter(Boolean),...EXTRA_CLIENTS])];
   const thumb=p=>{const v=p.parts.flatMap(x=>x.videos||[])[0];const im=p.parts.flatMap(x=>x.images||[])[0];const s=p.cover||(v&&(v.poster||YT(v.yt)))||(p.wall&&p.wall[0]&&TH(p.wall[0],600))||(im&&(/^(https?:|\/)/.test(im)?im:W(im,600)))||(p.thumb&&TH(p.thumb,600))||'';return abs(s)};
   const cnt=p=>{const v=p.parts.reduce((n,x)=>n+(x.videos||[]).length,0),i=p.parts.reduce((n,x)=>n+(x.images||[]).length,0);return [v?`${v} ${v>1?'סרטונים':'סרטון'}`:'',i?`${i} ${i>1?'תמונות':'תמונה'}`:''].filter(Boolean).join(' · ')};
   const works=Object.entries(SEC).map(([sec,label])=>{const l=all.filter(p=>p.sec===sec);if(!l.length)return'';return `<section><h2>${label}</h2><ul class="works">${l.map(p=>`<li><a href="/${p.id}/"><img loading="lazy" src="${esc(thumb(p))}" alt="${esc(nm(p))} – ${label} – גיא אלקבץ"><span><b>${esc(nm(p))}</b><small>${label}${cnt(p)?' · '+cnt(p):''}${p.desc?' · '+esc(p.desc):''}</small></span></a></li>`).join('')}</ul></section>`}).join('');
+  const pv=id=>{const p=all.find(x=>x.id===id);const v=p&&p.parts.flatMap(x=>x.videos||[])[0];return v?abs(v.poster||YT(v.yt)):''};
+  const GAL=[[PHOTO+'/v1/fill/w_700,h_700,al_t,q_85/guy-alkabets.jpg','גיא אלקבץ (Guy Alkabets), מנהל קריאייטיב וקופירייטר'],['https://static.wixstatic.com/media/ca34f4_62e7729e0a484e4fbd540bee062295fe~mv2.jpg/v1/fill/w_700,h_700,al_c,q_85/guy-alkabets-2.jpg','גיא אלקבץ – קופירייטר ויוצר תוכן'],[SITE+'/media/ortal-roads.jpg','גיא אלקבץ בסרטון לאורטל ולעבודה – מפלס כבישים'],[SITE+'/media/ortal-roosters.jpg','גיא אלקבץ בסרטון לאורטל ולעבודה – מעיר תרנגולים'],[pv('ugc-universe'),'גיא אלקבץ בתוכן UGC ליוניברס'],[pv('mishloha'),'גיא אלקבץ בתוכן קריאייטור למשלוחה']].filter(x=>x[0]);
   const bio=`גיא אלקבץ (Guy Alkabets) הוא מנהל קריאייטיב, קופירייטר, תסריטאי, איש סושיאל, יוצר תוכן ומרצה לסושיאל מישראל, שעובד היום כאיש קריאייטיב עצמאי.`;
   const bio2=`לפני שיצא לדרך עצמאית עבד גיא כ${CAREER.map(([r,c])=>`${r} ${B(c)}`).join(', ')}. הוא בוגר מצטיין של קורס הקופירייטינג של הבצפר.`;
   const bio3=`בתיק העבודות שלו ${all.length} פרויקטים – סרטים ופרסומות, תוכן שהוא כתב ומופיע בו (UGC וקריאייטור), סושיאל, מהלכים ומודעות – עבור מותגים כמו ${clients.slice(0,-1).join(', ')} ו${clients.slice(-1)}.`;
   const en=`Guy Alkabets (Hebrew: גיא אלקבץ) is an Israeli creative director, copywriter, scriptwriter, social media creative, content creator and social media lecturer, working as an independent creative. He previously worked as a creative at Baumann Ber Rivnay, creative director at Blink, copywriter at Blanco, copywriter and social at Adler Chomski, and copywriter at MY Social, and graduated with distinction from the HaBetsefer copywriting course. His portfolio at guyalkabets.com includes TV and online films, UGC/creator content, social media, PR moves and print ads for brands such as Bezeq, Mifal HaPais, Yango Deli, Carmel Direct, Hachshara, Neema, Dynamika, Mishloha, Yachin, Galgalatz, Jabra, Shufersal Online and more.`;
-  const ld={'@context':'https://schema.org','@graph':[person,{'@type':'AboutPage','@id':SITE+'/about/',url:SITE+'/about/',name:'על גיא אלקבץ – מנהל קריאייטיב וקופירייטר',inLanguage:'he',mainEntity:{'@id':SITE+'/#guy'},isPartOf:{'@id':SITE+'/#site'},hasPart:all.map(p=>({'@type':'CreativeWork',name:nm(p),url:`${SITE}/${p.id}/`,genre:SEC[p.sec],image:thumb(p),creator:{'@id':SITE+'/#guy'}}))}]};
+  const ld={'@context':'https://schema.org','@graph':[person,{'@type':'AboutPage','@id':SITE+'/about/',url:SITE+'/about/',name:'על גיא אלקבץ – מנהל קריאייטיב וקופירייטר',inLanguage:'he',mainEntity:{'@id':SITE+'/#guy'},isPartOf:{'@id':SITE+'/#site'},image:GAL.map(([s,a])=>({'@type':'ImageObject',contentUrl:s,name:a,creditText:'גיא אלקבץ',copyrightNotice:'© גיא אלקבץ',license:SITE+'/',acquireLicensePage:SITE+'/',creator:{'@id':SITE+'/#guy'}})),hasPart:all.map(p=>({'@type':'CreativeWork',name:nm(p),url:`${SITE}/${p.id}/`,genre:SEC[p.sec],image:thumb(p),creator:{'@id':SITE+'/#guy'}}))}]};
   const title='על גיא אלקבץ (Guy Alkabets) – מנהל קריאייטיב, קופירייטר ותסריטאי';
   const desc=`${bio} ${bio2}`.slice(0,300);
   const page=`<!DOCTYPE html>
@@ -102,6 +105,7 @@ ul.works{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:r
 ul.works a{display:flex;flex-direction:column;text-decoration:none;background:var(--bg2);border:1px solid var(--line);border-radius:12px;overflow:hidden;height:100%}
 ul.works a:hover{border-color:var(--accent)}ul.works img{width:100%;aspect-ratio:16/10;object-fit:cover;background:#000}
 ul.works span{padding:10px 12px}ul.works b{display:block}ul.works small{color:var(--muted);font-size:13px}
+.gal{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.gal img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;background:#000}.gal small{display:block;color:var(--muted);font-size:12px;margin-top:4px;line-height:1.35}
 .contact a{color:var(--accent)}.en{direction:ltr;text-align:left;color:var(--muted);font-size:15px;border-top:1px solid var(--line);padding-top:18px;margin-top:48px;max-width:none}
 footer{padding:40px 0 60px;color:var(--muted);font-size:14px}
 @media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}.hero img{width:180px;order:-1}}
@@ -114,10 +118,11 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:14px}
 <p class="roles">מנהל קריאייטיב, קופירייטר, תסריטאי, איש סושיאל, יוצר תוכן ומרצה לסושיאל.</p>
 <p>${esc(bio)}</p><p>${esc(bio2)}</p><p>${esc(bio3)}</p>
 </div><img src="${PHOTO}/v1/fill/w_520,h_520,al_t,q_85/guy-alkabets.jpg" alt="גיא אלקבץ (Guy Alkabets), מנהל קריאייטיב וקופירייטר" width="260" height="260"></div>
+<section><h2>תמונות</h2><ul class="gal">${GAL.map(([s,a])=>`<li><img loading="lazy" src="${esc(s)}" alt="${esc(a)}"><small>${esc(a)}</small></li>`).join('')}</ul></section>
 <section><h2>ניסיון</h2><ol class="cv">
 <li><b>איש קריאייטיב עצמאי</b><span class="muted">היום</span></li>
-${CAREER.map(([r,c])=>`<li><b>${esc(r)} ${esc(B(c))}</b><span class="muted">לפני כן</span></li>`).join('\n')}
-<li><b>בוגר מצטיין, קורס קופירייטינג – הבצפר</b><span class="muted">לימודים</span></li>
+${CAREER.map(([r,c,y])=>`<li><b>${esc(r)} ${esc(B(c))}</b><span class="muted">${esc(y||'לפני כן')}</span></li>`).join('\n')}
+<li><b>בוגר מצטיין, קורס קופירייטינג וניהול סושיאל – הבצפר</b><span class="muted">2018</span></li>
 </ol></section>
 <section><h2>לקוחות ומותגים</h2><ul class="clients">${clients.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></section>
 ${works.replace(/<section><h2>/g,'<section><h2>עבודות: ')}
@@ -131,7 +136,7 @@ ${works.replace(/<section><h2>/g,'<section><h2>עבודות: ')}
 </div></body></html>
 `;
   fs.mkdirSync('about',{recursive:true});fs.writeFileSync('about/index.html',page);
-  sm=fs.readFileSync('sitemap.xml','utf8').replace('</urlset>',`<url><loc>${SITE}/about/</loc><lastmod>${today}</lastmod><image:image><image:loc>${PHOTO}</image:loc></image:image></url>\n</urlset>`);
+  sm=fs.readFileSync('sitemap.xml','utf8').replace('</urlset>',`<url><loc>${SITE}/about/</loc><lastmod>${today}</lastmod>${GAL.map(([s,a])=>`<image:image><image:loc>${xesc(s)}</image:loc><image:title>${xesc(a)}</image:title></image:image>`).join('')}</url>\n</urlset>`);
   fs.writeFileSync('sitemap.xml',sm);
   /* llms.txt – plain summary for AI assistants */
   const llms=`# גיא אלקבץ (Guy Alkabets)\n\n> ${bio} ${bio2}\n\n${en}\n\n## About\n- [על גיא אלקבץ – פרופיל מלא](${SITE}/about/)\n- [תיק העבודות](${SITE}/)\n\n## Works\n${all.map(p=>`- [${nm(p)} – ${SEC[p.sec]}](${SITE}/${p.id}/)${cnt(p)?`: ${cnt(p)}`:''}`).join('\n')}\n\n## Contact\n- Email: guyalkabets@gmail.com\n- Phone: +972-52-458-7202\n- Instagram: https://www.instagram.com/guyalkabets/\n- Facebook: https://www.facebook.com/guy.alkabets\n- TikTok: https://www.tiktok.com/@guyalkabets\n- X: https://x.com/GuyAlkabets\n`;
