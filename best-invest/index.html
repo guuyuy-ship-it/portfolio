@@ -713,12 +713,12 @@ function openCase(p){
   $('case-nav').innerHTML=`<button type="button" data-go="${prev.id}"><span>הקודם</span><b>${esc(prev.title)}</b></button><button type="button" data-go="${next.id}" style="text-align:left"><span>הבא</span><b>${esc(next.title)}</b></button>`;
   $('case-nav').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.go}));
   caseEl.classList.add('open');caseEl.scrollTop=0;document.body.style.overflow='hidden';
-  document.title=`${p.title} | גיא אלקבץ`;
+  document.title=`${(p.client&&p.title.indexOf(p.client)!==0)?p.client+' – '+p.title:p.title} – ${SECTION_NAME[p.sec]} | גיא אלקבץ, מנהל קריאייטיב וקופירייטר`;
   $('case-close').focus();
 }
 function closeCase(){
   caseEl.classList.remove('open');$('case-media').innerHTML='';document.body.style.overflow='';
-  document.title='גיא אלקבץ | תיק עבודות';current=null;
+  document.title='גיא אלקבץ – מנהל קריאייטיב וקופירייטר | תיק עבודות';current=null;if(window.setCanon)setCanon('https://guyalkabets.com/');
   if(lastFocus)lastFocus.focus();
 }
 $('case-close').addEventListener('click',()=>{
@@ -726,7 +726,7 @@ $('case-close').addEventListener('click',()=>{
   if(sec)document.getElementById(sec).scrollIntoView({block:'start'});
 });
 function go(id){history.pushState(null,'','/'+id+'/');route()}
-function setCanon(u,d){const c=document.querySelector('link[rel=canonical]');if(c)c.href=u;const o=document.querySelector('meta[property="og:url"]');if(o)o.content=u}
+window.setCanon=setCanon;function setCanon(u,d){const c=document.querySelector('link[rel=canonical]');if(c)c.href=u;const o=document.querySelector('meta[property="og:url"]');if(o)o.content=u}
 function route(){
   const h=decodeURIComponent(location.hash.slice(1)),pm=location.pathname.match(/^\/([\w-]+)\/?$/);
   let id=pm?pm[1]:'';if(h&&ALL.some(x=>x.id===h)){id=h;history.replaceState(null,'','/'+h+'/')}
