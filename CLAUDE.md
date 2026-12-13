@@ -30,3 +30,4 @@
 - התיקיות `<id>/index.html` ו-`sitemap.xml` **נוצרות אוטומטית** מ-index.html. אחרי כל שינוי ב-index.html (פרויקט חדש, טקסט, קוד) מריצים לפני push:
   `node tools/build-pages.mjs`
 - לא עורכים את קבצי `<id>/index.html` ידנית: כל ריצה של הסקריפט דורסת אותם.
+- **Bing:** האתר מאומת ב-Bing Webmaster Tools דרך תגית msvalidate.01 ב-<head>. לא למחוק אותה.
