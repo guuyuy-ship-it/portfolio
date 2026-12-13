@@ -560,7 +560,7 @@ for(const [sec,list] of Object.entries(DATA)){
       t.innerHTML=`<span class="lbl">${esc(p.title)}</span><div class="thumb"><img loading="lazy" src="${src}" alt="${esc((p.client&&p.title.indexOf(p.client)!==0?p.client+' – ':'')+p.title)} – גיא אלקבץ קופירייטר"></div>`;
       if(v){if(v.wix)t.dataset.wix=v.wix;else if(v.yt)t.dataset.yt=v.yt;}
       else{const im=t.querySelector('img');im.addEventListener('load',()=>{if(im.naturalWidth)t.style.setProperty('--r',im.naturalWidth/im.naturalHeight)});}
-      t.addEventListener('click',()=>{location.hash=p.id});g.appendChild(t);n++;};
+      t.addEventListener('click',()=>go(p.id));g.appendChild(t);n++;};
     const ONE=true;
     list.forEach((p,i)=>{p.sec=sec;p.idx=i;ALL.push(p);
       if(ONE){if(p.wall){p.wall.forEach(f=>add(p,TH(f,1800),.8,null));return;}
@@ -722,15 +722,18 @@ function closeCase(){
   if(lastFocus)lastFocus.focus();
 }
 $('case-close').addEventListener('click',()=>{
-  const sec=current?current.sec:'';history.pushState(null,'',location.pathname+location.search);closeCase();
+  const sec=current?current.sec:'';history.pushState(null,'','/'+location.search);closeCase();
   if(sec)document.getElementById(sec).scrollIntoView({block:'start'});
 });
+function go(id){history.pushState(null,'','/'+id+'/');route()}
+function setCanon(u,d){const c=document.querySelector('link[rel=canonical]');if(c)c.href=u;const o=document.querySelector('meta[property="og:url"]');if(o)o.content=u}
 function route(){
-  const id=decodeURIComponent(location.hash.slice(1));
-  const p=ALL.find(x=>x.id===id);
+  const h=decodeURIComponent(location.hash.slice(1)),pm=location.pathname.match(/^\/([\w-]+)\/?$/);
+  let id=pm?pm[1]:'';if(h&&ALL.some(x=>x.id===h)){id=h;history.replaceState(null,'','/'+h+'/')}
+  const p=ALL.find(x=>x.id===id);setCanon(p?'https://guyalkabets.com/'+p.id+'/':'https://guyalkabets.com/');
   if(p)openCase(p);else if(caseEl.classList.contains('open'))closeCase();
 }
-window.addEventListener('hashchange',route);
+window.addEventListener('hashchange',route);window.addEventListener('popstate',route);
 route();
 function showLb(){ $('lb-img').src=W(lbList[lbIdx],1600); $('lb-n').textContent=`${lbIdx+1} / ${lbList.length}`; }
 function openLb(list,i){lbList=list;lbIdx=i;showLb();$('lb').classList.add('open');$('lb-x').focus()}
