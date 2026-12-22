@@ -490,7 +490,7 @@ const DATA={
   {id:'yachin',title:'יכין',en:'YACHIN',client:'יכין',thumb:'https://static.wixstatic.com/media/ca34f4_e6160e5236094efdb10fa4dd4016fb73f000.jpg',desc:'',
    parts:[{label:'סרטון',v:'v',videos:X('e6160e5236094efdb10fa4dd4016fb73','v')}]},
   {id:'mishloha',title:'משלוחה',en:'MISHLOHA',client:'משלוחה',thumb:'https://static.wixstatic.com/media/ca34f4_09de4d7ed4a940e7982df531c6c51342f000.jpg',desc:'',
-   parts:[{label:'סרטון',v:'v',videos:X('09de4d7ed4a940e7982df531c6c51342','v')}]},  {id:'ugc-carmel',title:'כרמל דיירקט',en:'CARMEL DIRECT UGC',client:'כרמל דיירקט',thumb:'01594a140af4432883cf3ea440d4532b.png',desc:'',
+   parts:[{label:'סרטונים',v:'v',videos:X('09de4d7ed4a940e7982df531c6c51342','v').concat(L('mishloha-mezuman,mishloha-sylvester','v'))}]},  {id:'ugc-carmel',title:'כרמל דיירקט',en:'CARMEL DIRECT UGC',client:'כרמל דיירקט',thumb:'01594a140af4432883cf3ea440d4532b.png',desc:'',
    parts:[{label:'סרטונים',v:'v',videos:X('9e16f4deeaa14c0fa3a7e8f1d706122d,28ce6019e79d430d95439b99af037dcd,fc81b88357cb49379bfdd2288251b970,bfbd6a61eef84cf881a2401c020dd99b,cbacc63fb16542b6855ee8154f3f0d6b,cf709c418f614c3eae80773843f68994','v')}],wallV:[1]},
   {id:'ugc-single',title:'פיזיו כיסא',en:'PHYSIO CHAIR',client:'פיזיו כיסא',thumb:'7a1a09a4d0e84974b3c1e8934589fb50.jpg',desc:'',
    parts:[{label:'סרטון',v:'v',videos:X('a5b3c164ff80486bb6e029a8cc516724','v')}]}
@@ -598,6 +598,8 @@ LOGOS.push("https://static.wixstatic.com/media/ca34f4_3cf062010d5b4e1baa5ff31d2f
 /* ---------- מה חדש (story) ---------- */
 /* add items here: {p:'project id', v:video index (or i:'image file'), d:'YYYY-MM-DD'} – auto-hidden after 60 days */
 const NEWS=[
+  {p:'mishloha',v:1,d:'2026-12-22',t:'משלוחה – מזומן'},
+  {p:'mishloha',v:2,d:'2026-12-22',t:'משלוחה – סילבסטר'},
   {p:'ortal-laavoda',v:0,d:'2026-12-08',t:'אורטל ולעבודה – מפלס כבישים'},
   {p:'ortal-laavoda',v:1,d:'2026-12-08',t:'אורטל ולעבודה – מעיר תרנגולים'},
   {p:'ortal-laavoda',v:2,d:'2026-12-08',t:'אורטל ולעבודה – ממלא סקווישים'},
