@@ -13,6 +13,9 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const xesc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 const abs=u=>u.startsWith('/')?SITE+u:u;
 const person=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])['@graph'].find(x=>x['@type']==='Person');
+const DATES=[['/media/israel-post','2026-12-29'],['/media/mishloha-','2026-12-22'],['/media/ortal','2026-12-08']];
+const UD=v=>((v.wix&&DATES.find(([k])=>v.wix.startsWith(k))||[0,'2026-11-24'])[1])+'T09:00:00+02:00';
+const watch=[];
 const pages=[];
 for(const [sec,list] of Object.entries(D)){
   for(const p of list){
@@ -22,9 +25,13 @@ for(const [sec,list] of Object.entries(D)){
     const vids=p.parts.flatMap(x=>x.videos||[]),imgs=p.parts.flatMap(x=>(x.images||[]).map(f=>({f,wide:x.wide})));
     const media=[];
     vids.forEach((v,i)=>{const n=`${name}${vids.length>1?` (${i+1})`:''} | גיא אלקבץ – ${SEC[sec]}`;
-      if(v.wix)media.push({'@type':'VideoObject',name:n,description:`${name} – ${SEC[sec]}. עבודה של גיא אלקבץ, מנהל קריאייטיב וקופירייטר.`,thumbnailUrl:abs(v.poster),contentUrl:abs(VSRC(v.wix)),uploadDate:(v.wix.startsWith('/media/ortal')?'2026-12-08':'2026-11-24')+'T09:00:00+02:00',creator:{'@id':SITE+'/#guy'}});
+      if(v.wix)media.push({'@type':'VideoObject',name:n,description:`${name} – ${SEC[sec]}. עבודה של גיא אלקבץ, מנהל קריאייטיב וקופירייטר.`,thumbnailUrl:abs(v.poster),contentUrl:abs(VSRC(v.wix)),uploadDate:UD(v),creator:{'@id':SITE+'/#guy'}});
       else if(v.yt)media.push({'@type':'VideoObject',name:n,description:`${name} – ${SEC[sec]}. עבודה של גיא אלקבץ, מנהל קריאייטיב וקופירייטר.`,thumbnailUrl:abs(v.poster||YT(v.yt)),embedUrl:`https://www.youtube.com/embed/${v.yt}`,uploadDate:'2026-11-24T09:00:00+02:00',creator:{'@id':SITE+'/#guy'}});});
     imgs.forEach((im,i)=>media.push({'@type':'ImageObject',contentUrl:abs(/^(https?:|\/)/.test(im.f)?im.f:W(im.f,1600)),name:`${name}${imgs.length>1?` (${i+1})`:''} | גיא אלקבץ – ${SEC[sec]}`,creator:{'@id':SITE+'/#guy'},creditText:'גיא אלקבץ',copyrightNotice:'© גיא אלקבץ',license:SITE+'/',acquireLicensePage:SITE+'/'}));
+    media.forEach((m,i)=>{if(m['@type']!=='VideoObject')return;const wu=`${SITE}/${p.id}/v${i+1}/`;m.url=wu;watch.push({p,sec,name,i,n:vids.length,m,url:wu,proj:url})});
+    const vlinks=media.filter(m=>m['@type']==='VideoObject').map(m=>({'@type':'WebPage',url:m.url,name:m.name}));
+    for(let k=media.length-1;k>=0;k--)if(media[k]['@type']==='VideoObject')media.splice(k,1);
+    media.push(...vlinks);
     const cnt=[vids.length?`${vids.length} ${vids.length>1?'סרטונים':'סרטון'}`:'',imgs.length?`${imgs.length} ${imgs.length>1?'תמונות':'תמונה'}`:''].filter(Boolean).join(' ו');
     const title=`${name} – ${SEC[sec]} | גיא אלקבץ, מנהל קריאייטיב וקופירייטר`;
     const desc=`${name}: ${SEC[sec]} מאת גיא אלקבץ – מנהל קריאייטיב, קופירייטר ותסריטאי.${cnt?` ${cnt} מהפרויקט.`:''}${p.desc?' '+p.desc:''}`;
@@ -49,13 +56,39 @@ let sm=`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitema
 for(const pg of pages){
   sm+=`<url><loc>${pg.url}</loc><lastmod>${today}</lastmod>\n`;
   for(const m of pg.media){
+    if(m['@type']==='WebPage')continue;
     if(m['@type']==='ImageObject')sm+=`<image:image><image:loc>${xesc(m.contentUrl)}</image:loc></image:image>\n`;
     else sm+=`<video:video><video:thumbnail_loc>${xesc(m.thumbnailUrl)}</video:thumbnail_loc><video:title>${xesc(m.name)}</video:title><video:description>${xesc(m.description)}</video:description>${m.contentUrl?`<video:content_loc>${xesc(m.contentUrl)}</video:content_loc>`:`<video:player_loc>${xesc(m.embedUrl)}</video:player_loc>`}<video:publication_date>${m.uploadDate}</video:publication_date></video:video>\n`;
   }
   sm+='</url>\n';
 }
+for(const w of watch){
+  const {p,sec,name,i,n,m,url,proj}=w;
+  const t=`${name}${n>1?` – סרטון ${i+1}`:''} | ${SEC[sec]} מאת גיא אלקבץ`;
+  const d=`${name}${n>1?` – סרטון ${i+1} מתוך ${n}`:''}: ${SEC[sec]} מאת גיא אלקבץ, מנהל קריאייטיב, קופירייטר ותסריטאי.${p.desc?' '+p.desc:''}`;
+  m.name=t;m.description=d;
+  const ld={'@context':'https://schema.org','@graph':[person,{...m,'@id':url+'#video',inLanguage:'he'},{'@type':'WebPage','@id':url,url,name:t,inLanguage:'he',isPartOf:{'@id':SITE+'/#site'},mainEntity:{'@id':url+'#video'},breadcrumb:{'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'גיא אלקבץ',item:SITE+'/'},{'@type':'ListItem',position:2,name,item:proj},{'@type':'ListItem',position:3,name:n>1?`סרטון ${i+1}`:'סרטון',item:url}]}}]};
+  const player=m.contentUrl?`<video controls playsinline preload="metadata" poster="${esc(m.thumbnailUrl)}" src="${esc(m.contentUrl)}"></video>`:`<iframe src="${esc(m.embedUrl)}" title="${esc(t)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+  const others=watch.filter(x=>x.p===p&&x!==w);
+  const pg=`<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(t)}</title>
+<meta name="description" content="${esc(d)}">
+<meta name="robots" content="index,follow,max-image-preview:large,max-video-preview:-1">
+<link rel="canonical" href="${url}">
+<meta property="og:type" content="video.other"><meta property="og:locale" content="he_IL"><meta property="og:url" content="${url}"><meta property="og:title" content="${esc(t)}"><meta property="og:description" content="${esc(d)}"><meta property="og:image" content="${esc(m.thumbnailUrl)}">${m.contentUrl?`<meta property="og:video" content="${esc(m.contentUrl)}">`:''}
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Heebo:wght@400;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">${JSON.stringify(ld)}</script>
+<style>:root{--bg:#0B0B0B;--ink:#F2F2EE;--muted:#9A9A94;--line:#262626;--accent:#FFE23D;color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Heebo,system-ui,sans-serif}a{color:inherit}.w{max-width:960px;margin:0 auto;padding:0 18px}header{display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}header a{text-decoration:none;font-weight:700}.home{font-family:Karantina,Heebo,sans-serif;font-size:30px;line-height:1}.cta{background:var(--accent);color:#000;border-radius:99px;padding:8px 16px;font-size:14px}.pl{display:flex;justify-content:center;padding:20px 0}.pl video,.pl iframe{display:block;max-width:100%;max-height:78vh;width:auto;background:#000;border-radius:12px}.pl iframe{width:100%;aspect-ratio:16/9;height:auto;border:0}h1{font-family:Karantina,Heebo,sans-serif;font-size:clamp(40px,7vw,72px);line-height:.95;margin:6px 0 8px}p{color:var(--muted);margin:0 0 12px}.more{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 50px}.more a{border:1px solid var(--line);border-radius:99px;padding:6px 14px;text-decoration:none;font-size:14px}.more a:hover{border-color:var(--accent)}</style></head>
+<body><div class="w"><header><a class="home" href="/">גיא אלקבץ</a><a class="cta" href="${proj}">לפרויקט המלא ←</a></header>
+<main><div class="pl">${player}</div><h1>${esc(name)}</h1><p>${esc(d)}</p>
+<div class="more">${others.map(x=>`<a href="${x.url}">סרטון ${x.i+1}</a>`).join('')}<a href="${proj}">כל ${esc(name)}</a><a href="/">לתיק העבודות</a></div></main></div></body></html>
+`;
+  const dir=`${p.id}/v${i+1}`;fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(`${dir}/index.html`,pg);
+  sm+=`<url><loc>${url}</loc><lastmod>${today}</lastmod><video:video><video:thumbnail_loc>${xesc(m.thumbnailUrl)}</video:thumbnail_loc><video:title>${xesc(t)}</video:title><video:description>${xesc(d)}</video:description>${m.contentUrl?`<video:content_loc>${xesc(m.contentUrl)}</video:content_loc>`:`<video:player_loc>${xesc(m.embedUrl)}</video:player_loc>`}<video:publication_date>${m.uploadDate}</video:publication_date></video:video></url>\n`;
+}
 sm+='</urlset>\n';fs.writeFileSync('sitemap.xml',sm);
-console.log('pages',pages.length,'media',pages.reduce((s,p)=>s+p.media.length,0));
+console.log('pages',pages.length,'watch',watch.length,'media',pages.reduce((s,p)=>s+p.media.length,0));
 
 /* ---------- /about/ : full, crawlable profile page (for Google, Bing and AI assistants) ---------- */
 {
