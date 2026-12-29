@@ -13,7 +13,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const xesc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 const abs=u=>u.startsWith('/')?SITE+u:u;
 const person=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])['@graph'].find(x=>x['@type']==='Person');
-const DATES=[['/media/israel-post','2026-12-29'],['/media/mishloha-','2026-12-22'],['/media/ortal','2026-12-08']];
+const DATES=[ /* add new /media prefixes here with their upload date */['/media/israel-post','2026-12-29'],['/media/mishloha-','2026-12-22'],['/media/ortal','2026-12-08']];
 const UD=v=>((v.wix&&DATES.find(([k])=>v.wix.startsWith(k))||[0,'2026-11-24'])[1])+'T09:00:00+02:00';
 const watch=[];
 const pages=[];
